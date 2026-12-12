@@ -1,0 +1,2315 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>astrology</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=Italiana&family=Shippori+Mincho+B1:wght@400;500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #ffffff;
+        --ink: #141414;
+        --ink-soft: #5c5c5c;
+        --line: rgba(88, 158, 203, 0.3);
+        --line-soft: rgba(88, 158, 203, 0.16);
+        --card: #ffffff;
+        --card-selected: #f0f8fd;
+        --blue: #6fb7e3;
+        --blue-pale: #f0f8fd;
+        --blue-deep: #4f93c4;
+        --gold: #b08d3e;
+        --gold-soft: rgba(176, 141, 62, 0.4);
+        --star: rgba(88, 158, 203, 0.28);
+        --moon-lit: #f0e3bb;
+        --moon-dark: #d9ebf7;
+      }
+
+      * { box-sizing: border-box; }
+      html {
+        -webkit-text-size-adjust: 100%;
+        scroll-behavior: smooth;
+        overflow-x: clip;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", sans-serif;
+        line-height: 1.7;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      #stars {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+      main {
+        position: relative;
+        max-width: 960px;
+        margin: 0 auto;
+        padding: clamp(40px, 8vw, 84px) 20px 72px;
+      }
+
+      /* ---------- header ---------- */
+      header { text-align: center; }
+      .moon-mark {
+        font-size: 20px;
+        color: var(--gold);
+        line-height: 1;
+      }
+      h1 {
+        margin: 10px 0 0;
+        font-family: "Italiana", "Times New Roman", serif;
+        font-weight: 400;
+        font-size: clamp(58px, 13vw, 118px);
+        letter-spacing: 0.02em;
+        text-indent: 0.02em;
+        color: #000000;
+        line-height: 1.05;
+      }
+      .rule {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        max-width: 420px;
+        margin: 22px auto 0;
+        color: var(--gold);
+        font-size: 12px;
+      }
+      .rule::before,
+      .rule::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, var(--gold-soft));
+      }
+      .rule::after {
+        background: linear-gradient(90deg, var(--gold-soft), transparent);
+      }
+      .subtitle {
+        margin: 18px 0 0;
+        font-family: "Shippori Mincho B1", "Hiragino Mincho ProN", serif;
+        font-size: clamp(15px, 3.6vw, 18px);
+        letter-spacing: 0.55em;
+        text-indent: 0.55em;
+      }
+      .today-line {
+        margin: 26px 0 0;
+        color: var(--ink-soft);
+        font-size: 13.5px;
+        letter-spacing: 0.08em;
+      }
+      .today-line .sep { margin: 0 10px; color: var(--gold); }
+
+      .nav-chips {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 28px;
+      }
+      .nav-chips a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 8px 22px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--card);
+        color: var(--ink);
+        font-family: "Shippori Mincho B1", serif;
+        font-size: 14.5px;
+        letter-spacing: 0.14em;
+        text-decoration: none;
+        transition: border-color 0.2s ease, background 0.2s ease;
+      }
+      .nav-chips a:hover { border-color: var(--gold-soft); background: var(--blue-pale); }
+      .nav-chips a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+      /* ---------- moon ---------- */
+      .moon-row {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        margin-top: 30px;
+      }
+      .moon-row svg { flex: none; }
+      .moon-text { text-align: left; }
+      .moon-name {
+        font-family: "Shippori Mincho B1", serif;
+        font-size: 18px;
+        letter-spacing: 0.14em;
+      }
+      .moon-sub {
+        color: var(--ink-soft);
+        font-size: 12.5px;
+        letter-spacing: 0.06em;
+      }
+
+      /* ---------- sections ---------- */
+      section { margin-top: clamp(48px, 9vw, 76px); scroll-margin-top: 24px; }
+      h2 {
+        margin: 0;
+        text-align: center;
+        font-family: "Shippori Mincho B1", serif;
+        font-weight: 500;
+        font-size: 21px;
+        letter-spacing: 0.3em;
+        text-indent: 0.3em;
+      }
+      h2 .en {
+        display: block;
+        margin-top: 4px;
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-weight: 400;
+        font-size: 16px;
+        letter-spacing: 0.28em;
+        text-indent: 0.28em;
+        color: var(--gold);
+      }
+      .section-note {
+        margin: 12px auto 0;
+        max-width: 620px;
+        text-align: center;
+        color: var(--ink-soft);
+        font-size: 13.5px;
+      }
+
+      /* ---------- natal chart form ---------- */
+      .natal-form {
+        margin-top: 30px;
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        background: var(--card);
+        padding: clamp(24px, 5vw, 40px);
+      }
+      .form-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 18px;
+      }
+      @media (min-width: 720px) {
+        .form-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      }
+      .field { min-width: 0; }
+      .field label {
+        display: block;
+        font-size: 13px;
+        letter-spacing: 0.14em;
+        color: var(--ink-soft);
+        margin-bottom: 8px;
+      }
+      .field label .opt {
+        color: var(--blue-deep);
+        letter-spacing: 0.04em;
+      }
+      .field input,
+      .field select {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        min-height: 50px;
+        padding: 10px 14px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: #fff;
+        color: var(--ink);
+        font-family: inherit;
+        font-size: 16px;
+      }
+      /* iOS Safari gives date/time inputs an intrinsic width that can
+         push past their container; removing the native appearance makes
+         them respect width: 100% like the other fields. */
+      .field input[type="date"],
+      .field input[type="time"] {
+        -webkit-appearance: none;
+        appearance: none;
+      }
+      .field input::-webkit-date-and-time-value {
+        text-align: left;
+        min-width: 0;
+        margin: 0;
+      }
+      .field select {
+        appearance: none;
+        padding-right: 38px;
+        background-image: linear-gradient(45deg, transparent 50%, var(--gold) 50%),
+          linear-gradient(135deg, var(--gold) 50%, transparent 50%);
+        background-position: calc(100% - 21px) 55%, calc(100% - 15px) 55%;
+        background-size: 6px 6px;
+        background-repeat: no-repeat;
+      }
+      .field input:focus-visible,
+      .field select:focus-visible {
+        outline: 2px solid var(--gold);
+        outline-offset: 1px;
+        border-color: var(--gold-soft);
+      }
+      .field .hint {
+        margin-top: 6px;
+        font-size: 12px;
+        color: var(--ink-soft);
+      }
+      .adjust {
+        margin-top: 18px;
+        border-top: 1px solid var(--line-soft);
+        padding-top: 14px;
+      }
+      .adjust summary {
+        cursor: pointer;
+        font-size: 13px;
+        letter-spacing: 0.08em;
+        color: var(--ink-soft);
+        min-height: 32px;
+      }
+      .adjust summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+      .adjust-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+        margin-top: 12px;
+      }
+      @media (max-width: 560px) {
+        .adjust-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
+      .adjust .hint {
+        margin-top: 10px;
+        font-size: 12px;
+        color: var(--ink-soft);
+      }
+      .submit-btn {
+        display: block;
+        width: 100%;
+        min-height: 54px;
+        margin-top: 24px;
+        border: 1px solid var(--gold-soft);
+        border-radius: 999px;
+        background: linear-gradient(180deg, #fdf6e0, #f7ead0);
+        color: #8a6d2a;
+        font-family: "Shippori Mincho B1", serif;
+        font-size: 16.5px;
+        letter-spacing: 0.3em;
+        text-indent: 0.3em;
+        cursor: pointer;
+        transition: border-color 0.2s ease, background 0.2s ease;
+      }
+      .submit-btn:hover { border-color: var(--gold); }
+      .submit-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+      .form-error {
+        margin: 14px 0 0;
+        text-align: center;
+        color: #b0483e;
+        font-size: 13.5px;
+      }
+
+      /* ---------- natal chart result ---------- */
+      .natal-result { margin-top: 30px; }
+      .natal-empty {
+        border: 1px dashed var(--line);
+        border-radius: 24px;
+        padding: 36px 24px;
+        text-align: center;
+        color: var(--ink-soft);
+        font-size: 14px;
+        background: rgba(234, 246, 253, 0.5);
+      }
+      .natal-card {
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        background: var(--card);
+        padding: clamp(24px, 5vw, 40px);
+      }
+      .natal-summary {
+        text-align: center;
+        font-family: "Shippori Mincho B1", serif;
+        font-size: clamp(15.5px, 3.8vw, 18px);
+        letter-spacing: 0.08em;
+        line-height: 1.9;
+      }
+      .natal-summary .sep { margin: 0 10px; color: var(--gold); }
+      .angle-chips {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 18px;
+      }
+      .angle-chip {
+        border: 1px solid var(--gold-soft);
+        border-radius: 999px;
+        padding: 7px 18px;
+        font-size: 14px;
+        letter-spacing: 0.06em;
+        background: #fdfaf1;
+      }
+      .angle-chip b {
+        font-family: "Shippori Mincho B1", serif;
+        font-weight: 500;
+        color: var(--gold);
+        margin-right: 8px;
+        letter-spacing: 0.12em;
+      }
+
+      /* Sun & Moon first: the two placements to read before anything else */
+      .start-label {
+        margin: 26px 0 0;
+        text-align: center;
+        color: var(--gold);
+        font-family: "Shippori Mincho B1", serif;
+        font-size: 14px;
+        letter-spacing: 0.3em;
+        text-indent: 0.3em;
+      }
+      .big-two {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+        margin-top: 14px;
+      }
+      @media (min-width: 640px) {
+        .big-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
+      .big-card {
+        border: 1px solid var(--gold-soft);
+        border-radius: 20px;
+        background: #fdfaf1;
+        padding: 22px 22px 20px;
+        text-align: center;
+      }
+      .big-card.moon-card {
+        border-color: var(--line);
+        background: var(--blue-pale);
+      }
+      .big-card .big-glyph {
+        font-size: 34px;
+        line-height: 1.2;
+        color: var(--gold);
+      }
+      .big-card.moon-card .big-glyph { color: var(--blue-deep); }
+      .big-card .big-label {
+        margin-top: 6px;
+        font-size: 12.5px;
+        letter-spacing: 0.22em;
+        color: var(--ink-soft);
+      }
+      .big-card .big-sign {
+        margin-top: 4px;
+        font-family: "Shippori Mincho B1", serif;
+        font-size: clamp(24px, 6vw, 30px);
+        letter-spacing: 0.14em;
+        line-height: 1.4;
+      }
+      .big-card .big-pos {
+        margin-top: 2px;
+        font-size: 13px;
+        color: var(--ink-soft);
+        font-variant-numeric: tabular-nums;
+      }
+      .big-card .big-text {
+        margin: 12px 0 0;
+        font-size: 14px;
+        line-height: 1.95;
+        text-align: left;
+      }
+      .angle-row {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+        margin-top: 14px;
+      }
+      .angle-card {
+        border: 1px solid var(--line-soft);
+        border-radius: 16px;
+        padding: 14px 16px;
+        text-align: center;
+        min-width: 0;
+      }
+      .angle-card .a-label {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 17px;
+        letter-spacing: 0.18em;
+        color: var(--gold);
+      }
+      .angle-card .a-sign {
+        margin-top: 2px;
+        font-family: "Shippori Mincho B1", serif;
+        font-size: 16.5px;
+        letter-spacing: 0.06em;
+        white-space: nowrap;
+      }
+      .angle-card .a-text {
+        margin-top: 4px;
+        font-size: 12.5px;
+        line-height: 1.8;
+        color: var(--ink-soft);
+      }
+      @media (max-width: 560px) {
+        .angle-card { padding: 12px 8px; }
+        .angle-card .a-sign { font-size: 15px; }
+      }
+      .chart-flex {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: center;
+        gap: clamp(20px, 4vw, 36px);
+        margin-top: 30px;
+      }
+      .wheel-wrap { flex: none; width: min(340px, 100%); }
+      .wheel-wrap svg { display: block; width: 100%; height: auto; }
+      .table-wrap { flex: 1 1 300px; min-width: min(300px, 100%); max-width: 100%; }
+
+      table.planet-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14.5px;
+      }
+      .planet-table caption {
+        text-align: left;
+        font-family: "Shippori Mincho B1", serif;
+        font-size: 15px;
+        letter-spacing: 0.24em;
+        color: var(--gold);
+        padding-bottom: 10px;
+      }
+      .planet-table th {
+        font-weight: 500;
+        font-size: 12px;
+        letter-spacing: 0.16em;
+        color: var(--ink-soft);
+        text-align: left;
+        padding: 8px 8px;
+        border-bottom: 1px solid var(--gold-soft);
+        white-space: nowrap;
+      }
+      .planet-table td {
+        padding: 9px 8px;
+        border-bottom: 1px solid var(--line-soft);
+        white-space: nowrap;
+        vertical-align: middle;
+      }
+      .planet-table tr:last-child td { border-bottom: none; }
+      .planet-table .glyph {
+        color: var(--gold);
+        font-size: 18px;
+        margin-right: 8px;
+      }
+      .planet-table .pname { font-family: "Shippori Mincho B1", serif; letter-spacing: 0.08em; }
+      .planet-table .sign-name { letter-spacing: 0.06em; }
+      .planet-table .deg { font-variant-numeric: tabular-nums; color: var(--ink-soft); }
+      .planet-table .house { text-align: center; }
+      .retro {
+        display: inline-block;
+        margin-left: 6px;
+        padding: 0 7px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--blue-deep);
+        background: var(--blue-pale);
+        vertical-align: 1px;
+      }
+
+      .sub-title {
+        margin: 36px 0 0;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        color: var(--gold);
+        font-family: "Shippori Mincho B1", serif;
+        font-size: 15px;
+        letter-spacing: 0.3em;
+      }
+      .sub-title::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--line-soft);
+      }
+      .element-bars { margin-top: 18px; display: grid; gap: 10px; }
+      .element-row {
+        display: grid;
+        grid-template-columns: 4.8em minmax(0, 1fr) 3.6em;
+        align-items: center;
+        gap: 12px;
+        font-size: 14px;
+      }
+      .element-row .el-name {
+        font-family: "Shippori Mincho B1", serif;
+        letter-spacing: 0.1em;
+        white-space: nowrap;
+      }
+      .element-track {
+        min-width: 0;
+        height: 10px;
+        border-radius: 999px;
+        background: var(--blue-pale);
+        overflow: hidden;
+      }
+      .element-fill {
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, var(--blue), #a8d8f0);
+      }
+      .element-fill.gold { background: linear-gradient(90deg, #c9a44e, #e3cd8f); }
+      .element-row .el-count {
+        color: var(--ink-soft);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        text-align: right;
+      }
+
+      .cusp-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px 20px;
+        margin-top: 18px;
+        font-size: 13.5px;
+      }
+      @media (min-width: 720px) {
+        .cusp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      }
+      .cusp-item {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        min-width: 0;
+        padding: 7px 2px;
+        border-bottom: 1px solid var(--line-soft);
+      }
+      .cusp-item .c-house { color: var(--ink-soft); letter-spacing: 0.08em; white-space: nowrap; }
+      .cusp-item .c-pos { white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+      .aspect-list {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px 28px;
+        margin: 18px 0 0;
+        padding: 0;
+        list-style: none;
+        font-size: 14px;
+      }
+      @media (min-width: 720px) {
+        .aspect-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
+      .aspect-list li {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        min-width: 0;
+        padding: 7px 2px;
+        border-bottom: 1px solid var(--line-soft);
+      }
+      .aspect-list .a-glyph { color: var(--gold); font-size: 16px; }
+      .aspect-list .a-name { color: var(--ink-soft); font-size: 12.5px; letter-spacing: 0.1em; }
+      .aspect-list .a-orb { margin-left: auto; color: var(--ink-soft); font-size: 12.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .natal-note {
+        margin: 28px 0 0;
+        font-size: 12.5px;
+        color: var(--ink-soft);
+        line-height: 1.9;
+      }
+
+      /* ---------- compatibility ---------- */
+      .compat-people {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 26px;
+      }
+      @media (min-width: 720px) {
+        .compat-people { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; }
+        .compat-person + .compat-person {
+          border-left: 1px solid var(--line-soft);
+          padding-left: 32px;
+          margin-left: 32px;
+        }
+      }
+      .compat-person h3 {
+        margin: 0 0 16px;
+        font-family: "Shippori Mincho B1", serif;
+        font-weight: 500;
+        font-size: 16px;
+        letter-spacing: 0.24em;
+        color: var(--gold);
+      }
+      .compat-person .field + .field { margin-top: 14px; }
+      .compat-vs {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        align-items: center;
+        gap: clamp(10px, 3vw, 24px);
+        text-align: center;
+      }
+      .compat-who .who-name {
+        font-family: "Shippori Mincho B1", serif;
+        font-size: clamp(16px, 4.2vw, 19px);
+        letter-spacing: 0.1em;
+        overflow-wrap: anywhere;
+      }
+      .compat-who .who-signs {
+        margin-top: 6px;
+        font-size: 13.5px;
+        line-height: 1.9;
+        color: var(--ink-soft);
+      }
+      .compat-who .who-signs b {
+        font-weight: 500;
+        color: var(--gold);
+        margin-right: 6px;
+      }
+      .compat-heart {
+        width: clamp(64px, 16vw, 84px);
+        height: clamp(64px, 16vw, 84px);
+        border: 1px solid var(--gold-soft);
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: #fdfaf1;
+        font-family: "Cormorant Garamond", serif;
+        line-height: 1.1;
+      }
+      .compat-heart .score-num { font-size: clamp(26px, 7vw, 34px); }
+      .compat-heart .score-unit { font-size: 11px; letter-spacing: 0.2em; color: var(--gold); }
+      .compat-headline {
+        margin: 24px 0 0;
+        text-align: center;
+        font-family: "Shippori Mincho B1", serif;
+        font-size: clamp(16px, 4.4vw, 19px);
+        letter-spacing: 0.08em;
+        line-height: 1.9;
+      }
+      .compat-bars { margin-top: 26px; display: grid; gap: 12px; }
+      .compat-row {
+        display: grid;
+        grid-template-columns: 7.2em minmax(0, 1fr) 2.6em;
+        align-items: center;
+        gap: 12px;
+        font-size: 14px;
+      }
+      .compat-row .c-label {
+        font-family: "Shippori Mincho B1", serif;
+        letter-spacing: 0.08em;
+        white-space: nowrap;
+      }
+      .compat-row .c-num {
+        text-align: right;
+        color: var(--ink-soft);
+        font-variant-numeric: tabular-nums;
+      }
+      .compat-points {
+        margin: 16px 0 0;
+        padding: 0;
+        list-style: none;
+        display: grid;
+        gap: 10px;
+        font-size: 14.5px;
+        line-height: 1.95;
+      }
+      .compat-points li {
+        padding-left: 1.4em;
+        position: relative;
+      }
+      .compat-points li::before {
+        content: "✦";
+        position: absolute;
+        left: 0;
+        color: var(--gold);
+        font-size: 12px;
+        top: 0.35em;
+      }
+
+      /* ---------- sign picker ---------- */
+      .picker-note {
+        margin: 8px 0 0;
+        text-align: center;
+        color: var(--ink-soft);
+        font-size: 13px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin-top: 26px;
+      }
+      @media (min-width: 720px) {
+        .grid { grid-template-columns: repeat(6, 1fr); gap: 12px; }
+      }
+      .sign-btn {
+        appearance: none;
+        border: 1px solid var(--line);
+        background: var(--card);
+        color: var(--ink);
+        border-radius: 16px;
+        padding: 16px 4px 13px;
+        min-height: 96px;
+        cursor: pointer;
+        font-family: inherit;
+        transition: border-color 0.2s ease, background 0.2s ease;
+      }
+      .sign-btn:hover { border-color: var(--gold-soft); background: var(--blue-pale); }
+      .sign-btn:focus-visible {
+        outline: 2px solid var(--gold);
+        outline-offset: 2px;
+      }
+      .sign-btn[aria-pressed="true"] {
+        background: var(--card-selected);
+        border-color: var(--gold);
+        box-shadow: 0 0 0 1px var(--gold) inset;
+      }
+      .sign-btn .glyph {
+        display: block;
+        font-family: "Cormorant Garamond", serif;
+        font-size: 30px;
+        line-height: 1.2;
+        color: var(--gold);
+      }
+      .sign-btn .name {
+        display: block;
+        margin-top: 4px;
+        font-family: "Shippori Mincho B1", serif;
+        font-size: 15px;
+        letter-spacing: 0.12em;
+      }
+      .sign-btn .dates {
+        display: block;
+        margin-top: 2px;
+        font-size: 11px;
+        color: var(--ink-soft);
+        letter-spacing: 0.04em;
+      }
+
+      /* ---------- birthdate finder ---------- */
+      .finder {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 28px;
+        font-size: 14px;
+        color: var(--ink-soft);
+      }
+      .finder select {
+        appearance: none;
+        min-width: 0;
+        max-width: 100%;
+        min-height: 44px;
+        padding: 8px 34px 8px 14px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: #fff;
+        color: var(--ink);
+        font-family: inherit;
+        font-size: 15px;
+        cursor: pointer;
+        background-image: linear-gradient(45deg, transparent 50%, var(--gold) 50%),
+          linear-gradient(135deg, var(--gold) 50%, transparent 50%);
+        background-position: calc(100% - 19px) 55%, calc(100% - 13px) 55%;
+        background-size: 6px 6px;
+        background-repeat: no-repeat;
+      }
+      .finder select:focus-visible {
+        outline: 2px solid var(--gold);
+        outline-offset: 2px;
+      }
+
+      /* ---------- daily result ---------- */
+      .result {
+        margin-top: clamp(40px, 7vw, 60px);
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        background: var(--card);
+        padding: clamp(28px, 6vw, 48px);
+      }
+      .daily-empty {
+        text-align: center;
+        color: var(--ink-soft);
+        font-size: 14.5px;
+        line-height: 2;
+        padding: clamp(12px, 3vw, 24px) 8px;
+      }
+      .daily-empty .mark {
+        display: block;
+        color: var(--gold);
+        font-size: 22px;
+        line-height: 1;
+        margin-bottom: 14px;
+      }
+      .result-head {
+        display: flex;
+        align-items: center;
+        gap: clamp(18px, 4vw, 30px);
+      }
+      .result-glyph {
+        flex: none;
+        width: clamp(76px, 18vw, 104px);
+        height: clamp(76px, 18vw, 104px);
+        border: 1px solid var(--gold-soft);
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-family: "Cormorant Garamond", serif;
+        font-size: clamp(40px, 9vw, 54px);
+        color: var(--gold);
+        line-height: 1;
+        background: var(--blue-pale);
+      }
+      .result-en {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: clamp(24px, 5.5vw, 34px);
+        letter-spacing: 0.14em;
+        line-height: 1.2;
+      }
+      .result-jp {
+        font-family: "Shippori Mincho B1", serif;
+        font-size: clamp(19px, 4.5vw, 24px);
+        letter-spacing: 0.22em;
+        margin-top: 2px;
+      }
+      .result-meta {
+        color: var(--ink-soft);
+        font-size: 13px;
+        margin-top: 6px;
+        letter-spacing: 0.05em;
+      }
+      .result-meta .sep { margin: 0 8px; color: var(--gold); }
+      .essence {
+        margin: 26px 0 0;
+        font-family: "Shippori Mincho B1", serif;
+        font-size: clamp(15.5px, 3.8vw, 17.5px);
+        line-height: 2;
+      }
+      .fortune-label {
+        margin: 34px 0 0;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        color: var(--gold);
+        font-family: "Shippori Mincho B1", serif;
+        font-size: 15px;
+        letter-spacing: 0.3em;
+      }
+      .fortune-label::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--line-soft);
+      }
+      .fortune-text {
+        margin: 16px 0 0;
+        font-size: 15.5px;
+        line-height: 2.05;
+      }
+      .scores {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px 28px;
+        margin-top: 28px;
+      }
+      @media (min-width: 720px) {
+        .scores { grid-template-columns: repeat(4, 1fr); }
+      }
+      .score .label {
+        font-size: 12.5px;
+        color: var(--ink-soft);
+        letter-spacing: 0.18em;
+      }
+      .score .stars {
+        font-size: 17px;
+        letter-spacing: 0.22em;
+        color: var(--gold);
+        line-height: 1.5;
+      }
+      .score .stars .off { color: var(--line); }
+      .lucky {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px 36px;
+        margin-top: 30px;
+        padding-top: 24px;
+        border-top: 1px solid var(--line-soft);
+        font-size: 14px;
+      }
+      .lucky .item { display: flex; align-items: center; gap: 10px; }
+      .lucky .label {
+        color: var(--ink-soft);
+        font-size: 12.5px;
+        letter-spacing: 0.18em;
+      }
+      .swatch {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        border: 1px solid var(--line);
+        flex: none;
+      }
+      .lucky .value {
+        font-family: "Shippori Mincho B1", serif;
+        letter-spacing: 0.08em;
+      }
+
+      footer {
+        margin-top: 56px;
+        text-align: center;
+        color: var(--ink-soft);
+        font-size: 12px;
+        letter-spacing: 0.1em;
+        line-height: 2;
+      }
+      footer .en {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 15px;
+        letter-spacing: 0.2em;
+      }
+
+      /* ---------- small screens: keep the natal chart inside the card ---------- */
+      @media (max-width: 560px) {
+        main { padding-inline: 16px; }
+        .natal-form,
+        .natal-card,
+        .result { padding-inline: 18px; }
+
+        .natal-summary { letter-spacing: 0.04em; }
+        .angle-chip { padding: 7px 14px; font-size: 13.5px; }
+
+        /* planet table: tighten so the nowrap cells fit the card */
+        table.planet-table { font-size: 13.5px; }
+        .planet-table th,
+        .planet-table td { padding-inline: 4px; }
+        .planet-table .glyph { font-size: 16px; margin-right: 5px; }
+        .planet-table .pname { letter-spacing: 0.02em; }
+        .retro { margin-left: 4px; padding: 0 5px; font-size: 10.5px; }
+
+        .sub-title { font-size: 14px; letter-spacing: 0.16em; }
+        .sub-title::after { min-width: 16px; }
+
+        .element-row { gap: 10px; }
+
+        /* house cusps: label above position, two columns still fit */
+        .cusp-grid { gap: 10px 16px; font-size: 13px; }
+        .cusp-item {
+          flex-direction: column;
+          justify-content: flex-start;
+          gap: 1px;
+          padding: 6px 2px 8px;
+        }
+        .cusp-item .c-house { font-size: 12px; }
+
+        /* aspects: let the name / orb wrap under the planet pair */
+        .aspect-list li { flex-wrap: wrap; row-gap: 2px; }
+        .aspect-list li > span { white-space: nowrap; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        .sign-btn, .nav-chips a, .submit-btn { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="stars" aria-hidden="true"></canvas>
+    <main>
+      <header>
+        <div class="moon-mark" aria-hidden="true">&#9789;&#xFE0E;</div>
+        <h1>astrology</h1>
+        <div class="rule" aria-hidden="true">&#10022;</div>
+        <p class="subtitle">星占い</p>
+        <p class="today-line" id="todayLine"></p>
+        <div class="moon-row">
+          <svg id="moonSvg" width="54" height="54" viewBox="0 0 54 54" role="img" aria-label="今夜の月の形">
+            <circle cx="27" cy="27" r="24" fill="var(--moon-dark)" />
+            <path id="moonLit" fill="var(--moon-lit)" d="" />
+            <circle cx="27" cy="27" r="24" fill="none" stroke="var(--gold-soft)" stroke-width="1" />
+          </svg>
+          <div class="moon-text">
+            <div class="moon-name" id="moonName"></div>
+            <div class="moon-sub" id="moonSub"></div>
+          </div>
+        </div>
+        <nav class="nav-chips" aria-label="ページ内メニュー">
+          <a href="#natal">出生図を作る</a>
+          <a href="#compatibility">相性診断</a>
+          <a href="#today">今日の運勢</a>
+        </nav>
+      </header>
+
+      <section id="natal" aria-labelledby="natalTitle">
+        <h2 id="natalTitle">出生図<span class="en">natal chart</span></h2>
+        <p class="section-note">
+          生まれた日・時刻・場所から、出生した瞬間の天体の配置（ホロスコープ）を計算します。
+        </p>
+
+        <form class="natal-form" id="natalForm" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label for="birthDate">生年月日</label>
+              <input type="date" id="birthDate" required />
+            </div>
+            <div class="field">
+              <label for="birthTime">出生時刻 <span class="opt">（任意）</span></label>
+              <input type="time" id="birthTime" />
+              <div class="hint">わからなければ空欄のまま</div>
+            </div>
+            <div class="field">
+              <label for="birthPlace">生まれた場所</label>
+              <select id="birthPlace"></select>
+              <div class="hint">都道府県は県庁所在地の緯度・経度で計算します</div>
+            </div>
+          </div>
+
+          <details class="adjust">
+            <summary>緯度・経度・時差を調整する</summary>
+            <div class="adjust-grid">
+              <div class="field">
+                <label for="birthLat">緯度（北緯＋）</label>
+                <input type="number" id="birthLat" step="0.01" min="-66" max="66" inputmode="decimal" />
+              </div>
+              <div class="field">
+                <label for="birthLon">経度（東経＋）</label>
+                <input type="number" id="birthLon" step="0.01" min="-180" max="180" inputmode="decimal" />
+              </div>
+              <div class="field">
+                <label for="birthUtc">時差（UTC＋）</label>
+                <input type="number" id="birthUtc" step="0.5" min="-12" max="14" inputmode="decimal" />
+              </div>
+            </div>
+            <p class="hint">
+              都市を選ぶと自動で入ります。海外で生まれた場合、夏時間（サマータイム）の期間は時差を1時間進めてください。
+            </p>
+          </details>
+
+          <button type="submit" class="submit-btn">出生図を作る</button>
+          <p class="form-error" id="natalError" role="alert" hidden></p>
+        </form>
+
+        <div class="natal-result" id="natalResult" aria-live="polite">
+          <div class="natal-empty">
+            生年月日を入れて「出生図を作る」を押すと、<br />
+            天体の配置表とホロスコープ円がここに現れます。
+          </div>
+        </div>
+      </section>
+
+      <section id="compatibility" aria-labelledby="compatTitle">
+        <h2 id="compatTitle">相性診断<span class="en">compatibility</span></h2>
+        <p class="section-note">
+          ふたりの生年月日から、それぞれの太陽・月・金星・火星などの配置を比べて相性を見ます。
+        </p>
+
+        <form class="natal-form" id="compatForm" novalidate>
+          <div class="compat-people">
+            <div class="compat-person">
+              <h3>あなた</h3>
+              <div class="field">
+                <label for="compatNameA">名前 <span class="opt">（任意）</span></label>
+                <input type="text" id="compatNameA" maxlength="20" autocomplete="off" placeholder="あなた" />
+              </div>
+              <div class="field">
+                <label for="compatDateA">生年月日</label>
+                <input type="date" id="compatDateA" required />
+              </div>
+              <div class="field">
+                <label for="compatTimeA">出生時刻 <span class="opt">（任意）</span></label>
+                <input type="time" id="compatTimeA" />
+                <div class="hint">月の星座がより正確になります</div>
+              </div>
+            </div>
+            <div class="compat-person">
+              <h3>相手</h3>
+              <div class="field">
+                <label for="compatNameB">名前 <span class="opt">（任意）</span></label>
+                <input type="text" id="compatNameB" maxlength="20" autocomplete="off" placeholder="相手" />
+              </div>
+              <div class="field">
+                <label for="compatDateB">生年月日</label>
+                <input type="date" id="compatDateB" required />
+              </div>
+              <div class="field">
+                <label for="compatTimeB">出生時刻 <span class="opt">（任意）</span></label>
+                <input type="time" id="compatTimeB" />
+                <div class="hint">わからなければ空欄のまま</div>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="submit-btn">相性を見る</button>
+          <p class="form-error" id="compatError" role="alert" hidden></p>
+        </form>
+
+        <div class="natal-result" id="compatResult" aria-live="polite">
+          <div class="natal-empty">
+            ふたりの生年月日を入れて「相性を見る」を押すと、<br />
+            太陽と月から見た相性がここに現れます。
+          </div>
+        </div>
+      </section>
+
+      <section id="today" aria-labelledby="pickerTitle">
+        <h2 id="pickerTitle">今日の運勢<span class="en">daily horoscope</span></h2>
+        <p class="picker-note">あなたの星座をタップすると、今日の運勢が開きます</p>
+        <div class="grid" id="signGrid"></div>
+
+        <div class="finder">
+          <span>生まれた日から調べる</span>
+          <select id="birthMonth" aria-label="生まれた月"></select>
+          <select id="birthDay" aria-label="生まれた日"></select>
+        </div>
+      </section>
+
+      <section class="result" id="result" aria-live="polite"></section>
+
+      <footer>
+        <div class="en">written in the stars</div>
+        <div>占いは一日の小さな楽しみとして、気軽にお読みください</div>
+      </footer>
+    </main>
+
+    <script>
+      "use strict";
+
+      var SIGNS = [
+        { id: "aries", glyph: "♈︎", jp: "牡羊座", en: "Aries", dates: "3/21–4/19", from: [3, 21], to: [4, 19], element: "火", ruler: "火星", keyword: "はじまりと情熱",
+          essence: "まっすぐに進む力を持つ、十二星座のはじまりの星。思い立ったら動く速さが、今日もあなたの味方です。" },
+        { id: "taurus", glyph: "♉︎", jp: "牡牛座", en: "Taurus", dates: "4/20–5/20", from: [4, 20], to: [5, 20], element: "地", ruler: "金星", keyword: "豊かさと五感",
+          essence: "心地よさを大切に、じっくり育てる星。好きなものに囲まれる時間が、静かな自信につながります。" },
+        { id: "gemini", glyph: "♊︎", jp: "双子座", en: "Gemini", dates: "5/21–6/21", from: [5, 21], to: [6, 21], element: "風", ruler: "水星", keyword: "言葉と好奇心",
+          essence: "軽やかに世界とつながる星。ふとした会話や新しい情報の中に、今日のヒントが隠れています。" },
+        { id: "cancer", glyph: "♋︎", jp: "蟹座", en: "Cancer", dates: "6/22–7/22", from: [6, 22], to: [7, 22], element: "水", ruler: "月", keyword: "守ることと安らぎ",
+          essence: "月の満ち欠けのように、気持ちの波を大切にする星。大切な人との時間が、心を満たしてくれます。" },
+        { id: "leo", glyph: "♌︎", jp: "獅子座", en: "Leo", dates: "7/23–8/22", from: [7, 23], to: [8, 22], element: "火", ruler: "太陽", keyword: "輝きと表現",
+          essence: "太陽のように場を照らす星。自分らしく振る舞うほど、まわりの人にも元気が広がっていきます。" },
+        { id: "virgo", glyph: "♍︎", jp: "乙女座", en: "Virgo", dates: "8/23–9/22", from: [8, 23], to: [9, 22], element: "地", ruler: "水星", keyword: "整えることと丁寧さ",
+          essence: "細やかな気配りで日常を整える星。小さな工夫の積み重ねが、今日のあなたを助けてくれます。" },
+        { id: "libra", glyph: "♎︎", jp: "天秤座", en: "Libra", dates: "9/23–10/23", from: [9, 23], to: [10, 23], element: "風", ruler: "金星", keyword: "調和と美しさ",
+          essence: "人とのあいだに心地よいバランスをつくる星。美しいものに触れる時間が、感性を磨いてくれます。" },
+        { id: "scorpio", glyph: "♏︎", jp: "蠍座", en: "Scorpio", dates: "10/24–11/22", from: [10, 24], to: [11, 22], element: "水", ruler: "冥王星", keyword: "深さと集中",
+          essence: "ひとつのことに深く向き合う星。静かな集中力が、物事の本質を見抜く力になります。" },
+        { id: "sagittarius", glyph: "♐︎", jp: "射手座", en: "Sagittarius", dates: "11/23–12/21", from: [11, 23], to: [12, 21], element: "火", ruler: "木星", keyword: "冒険と遠い空",
+          essence: "遠くを目指して矢を放つ星。いつもと違う道や景色が、新しい視点を運んできてくれます。" },
+        { id: "capricorn", glyph: "♑︎", jp: "山羊座", en: "Capricorn", dates: "12/22–1/19", from: [12, 22], to: [1, 19], element: "地", ruler: "土星", keyword: "積み重ねと実り",
+          essence: "一歩ずつ確かに登っていく星。今日の地道な努力が、やがて大きな実りにつながります。" },
+        { id: "aquarius", glyph: "♒︎", jp: "水瓶座", en: "Aquarius", dates: "1/20–2/18", from: [1, 20], to: [2, 18], element: "風", ruler: "天王星", keyword: "自由とひらめき",
+          essence: "常識にとらわれない発想を持つ星。あなたの「ちょっと違う」視点が、今日は光ります。" },
+        { id: "pisces", glyph: "♓︎", jp: "魚座", en: "Pisces", dates: "2/19–3/20", from: [2, 19], to: [3, 20], element: "水", ruler: "海王星", keyword: "夢とやさしさ",
+          essence: "境界を越えて寄り添う、やさしい星。直感を信じて動くと、思いがけないご縁に恵まれそうです。" }
+      ];
+
+      /* 太陽＝自分らしさ・人生の軸、月＝心・安心する過ごし方（星座ごと） */
+      var SUN_TEXT = {
+        aries: "自分で決めて、まず動くときにいちばん力が出ます。新しいことを始める役が向いています。",
+        taurus: "好きなものや心地よさを大切に、じっくり育てる人。続ける力が豊かさにつながります。",
+        gemini: "好奇心と言葉で世界を広げる人。学ぶこと、伝えること、行き来することに輝きがあります。",
+        cancer: "大切な人を守り、安心できる場所をつくる人。身近なつながりが人生の土台になります。",
+        leo: "自分らしく表現し、場を明るくする人。認められること、楽しむことが原動力です。",
+        virgo: "丁寧に整え、役に立つことに喜びを感じる人。細やかな工夫が確かな信頼を生みます。",
+        libra: "人との調和と美しさを大切にする人。バランス感覚とセンスが、まわりを心地よくします。",
+        scorpio: "ひとつのことに深く向き合う人。表面的でない、本物のつながりや探究に力があります。",
+        sagittarius: "遠くを目指し、自由に広がっていく人。学びや旅、大きな視点が人生を動かします。",
+        capricorn: "目標に向かって一歩ずつ積み上げる人。時間をかけて形にしたものが、大きな実りになります。",
+        aquarius: "常識にとらわれず、自分の視点を持つ人。仲間や未来のことを考える場面で光ります。",
+        pisces: "やさしさと想像力で寄り添う人。目に見えないものを感じ取る力が、表現や癒しにつながります。"
+      };
+      var MOON_TEXT = {
+        aries: "気持ちが動いたら、すぐ行動するとすっきりします。素直でまっすぐな反応が魅力です。",
+        taurus: "美味しいもの、触り心地のよいものに囲まれると安心します。自分のペースが心の栄養です。",
+        gemini: "話すこと、知ることで気持ちがほぐれます。気軽な会話や新しい情報がリフレッシュになります。",
+        cancer: "慣れた場所と大切な人との時間で心が満たされます。守られている感覚が何よりの安心です。",
+        leo: "楽しむこと、喜んでもらうことで元気になります。素直に甘えたり、はしゃいだりする時間も大切です。",
+        virgo: "身のまわりが整うと心も落ち着きます。小さなことを丁寧に片づける時間が、安心につながります。",
+        libra: "心地よい雰囲気と、穏やかな人間関係でほっとします。美しいものに触れる時間も心の栄養です。",
+        scorpio: "信頼できる人と深く分かり合えると安心します。ひとりの時間で気持ちを沈めることも大切です。",
+        sagittarius: "自由に動けること、新しい景色を見ることで心が晴れます。窮屈さが続くと元気がしぼみがちです。",
+        capricorn: "やるべきことが進んでいると落ち着きます。静かに自分を認める時間が、心の支えになります。",
+        aquarius: "自分の考えを尊重されると安心します。適度な距離感と、気の合う仲間とのつながりが大切です。",
+        pisces: "音楽や物語、やさしい空気に浸ると心が潤います。感受性が強い分、休む時間もたっぷり必要です。"
+      };
+
+      var OPENINGS = [
+        "星の巡りが、静かに背中を押してくれる日です。",
+        "今日は、気持ちの赴くままに動いてよい日です。",
+        "空模様は穏やかで、物事が自然に整っていきます。",
+        "小さな偶然が重なって、うれしい流れが生まれそうです。",
+        "焦らず、自分のペースを守ることが運を呼びます。",
+        "人との縁が鍵になる一日になりそうです。",
+        "新しい風が吹き込む予感があります。",
+        "心を澄ませると、進むべき方向が見えてきます。"
+      ];
+      var ACTIONS = [
+        "気になっていたことを、ひとつだけ片づけてみてください。終わらせた分だけ、心に余白が生まれます。",
+        "誰かへの短い感謝の言葉が、思いがけない返事を運んできます。",
+        "いつもの道を少しだけ変えてみると、新しい発見がありそうです。",
+        "身のまわりを整えると、考えも一緒に澄んでいきます。",
+        "迷ったら、最初に心が動いた方を選んでみてください。",
+        "好きな音楽や香りに触れる時間が、運気を整えてくれます。",
+        "メモを取る習慣が、今日のひらめきを逃がしません。",
+        "早めの休息が、明日のあなたへの贈り物になります。",
+        "丁寧な言葉づかいが、まわりとの関係をやわらかくします。",
+        "小さな目標を立てて、達成感を味わってみてください。"
+      ];
+      var CLOSINGS = [
+        "夜は温かい飲みもので、ゆっくり一日を閉じてください。",
+        "星空を見上げるひとときが、心を整えてくれます。",
+        "今日のあなたは、思っているよりずっと進んでいます。",
+        "穏やかな気持ちで眠りにつける一日になりそうです。",
+        "小さな幸せを見つける目が、今日は冴えています。",
+        "明日の星も、きっとあなたに味方してくれます。"
+      ];
+      var LUCKY_COLORS = [
+        { name: "水色", hex: "#a8d8f0" }, { name: "ラベンダー", hex: "#c3b2e0" },
+        { name: "ゴールド", hex: "#d9b96a" }, { name: "ローズ", hex: "#e3a7b8" },
+        { name: "ミント", hex: "#a9d8c2" }, { name: "アイボリー", hex: "#efe6d0" },
+        { name: "ネイビー", hex: "#33406e" }, { name: "コーラル", hex: "#ee9a7d" },
+        { name: "セージ", hex: "#a9bfa4" }, { name: "シルバー", hex: "#c9ccd6" },
+        { name: "プラム", hex: "#8a5a7d" }, { name: "スカイ", hex: "#8fc3e8" }
+      ];
+      var LUCKY_ITEMS = [
+        "白いハンカチ", "ガラスのコップ", "木のしおり", "青いペン",
+        "小さな花", "香りのよいお茶", "銀色のアクセサリー", "新しいノート",
+        "丸い石", "鍵のモチーフ", "月モチーフの小物", "温かい飲みもの"
+      ];
+
+      /* deterministic daily fortune: same sign + same date = same reading */
+      function hashSeed(str) {
+        var h = 2166136261;
+        for (var i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return h >>> 0;
+      }
+      function mulberry32(seed) {
+        return function () {
+          seed |= 0; seed = (seed + 0x6d2b79f5) | 0;
+          var t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      var now = new Date();
+      var dateKey = now.getFullYear() + "-" + (now.getMonth() + 1) + "-" + now.getDate();
+      var WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
+
+      document.getElementById("todayLine").innerHTML =
+        now.getFullYear() + "年" + (now.getMonth() + 1) + "月" + now.getDate() + "日（" +
+        WEEKDAYS[now.getDay()] + "）<span class=\"sep\">✦</span>今日の星めぐり";
+
+      /* ---------- moon phase (synodic approximation) ---------- */
+      (function moon() {
+        var synodic = 29.530588853;
+        var knownNewMoon = Date.UTC(2000, 0, 6, 18, 14) / 86400000;
+        var age = ((Date.now() / 86400000 - knownNewMoon) % synodic + synodic) % synodic;
+        var phase = age / synodic; /* 0 new, 0.5 full */
+        var illum = Math.round((1 - Math.cos(2 * Math.PI * phase)) / 2 * 100);
+        var names = ["新月", "三日月", "上弦の月", "満ちゆく月", "満月", "欠けゆく月", "下弦の月", "明けの月"];
+        var idx = Math.round(phase * 8) % 8;
+        document.getElementById("moonName").textContent = "今夜の月は「" + names[idx] + "」";
+        document.getElementById("moonSub").textContent =
+          "月齢 " + age.toFixed(1) + " ・ 輝面比 約" + illum + "%";
+
+        var r = 24, c = 27;
+        var rx = Math.max(0.01, Math.abs(Math.cos(2 * Math.PI * phase)) * r);
+        var waxing = phase < 0.5;
+        var outerSweep = waxing ? 1 : 0;
+        var crescent = illum < 50;
+        var innerSweep = waxing ? (crescent ? 0 : 1) : (crescent ? 1 : 0);
+        var d = "M " + c + " " + (c - r) +
+          " A " + r + " " + r + " 0 0 " + outerSweep + " " + c + " " + (c + r) +
+          " A " + rx.toFixed(2) + " " + r + " 0 0 " + innerSweep + " " + c + " " + (c - r) + " Z";
+        document.getElementById("moonLit").setAttribute("d", d);
+      })();
+
+      /* ---------- sign lookup by month/day ---------- */
+      function signFor(month, day) {
+        for (var i = 0; i < SIGNS.length; i++) {
+          var s = SIGNS[i];
+          var v = month * 100 + day;
+          var f = s.from[0] * 100 + s.from[1];
+          var t = s.to[0] * 100 + s.to[1];
+          if (f <= t ? (v >= f && v <= t) : (v >= f || v <= t)) return s;
+        }
+        return SIGNS[0];
+      }
+
+      /* ---------- daily fortune render ---------- */
+      var grid = document.getElementById("signGrid");
+      var result = document.getElementById("result");
+      var buttons = {};
+
+      SIGNS.forEach(function (s) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "sign-btn";
+        b.setAttribute("aria-pressed", "false");
+        b.setAttribute("aria-label", s.jp + "（" + s.dates + "）の運勢を見る");
+        b.innerHTML =
+          '<span class="glyph" aria-hidden="true">' + s.glyph + "</span>" +
+          '<span class="name">' + s.jp + "</span>" +
+          '<span class="dates">' + s.dates + "</span>";
+        b.addEventListener("click", function () { select(s, true); });
+        grid.appendChild(b);
+        buttons[s.id] = b;
+      });
+
+      function starRow(n) {
+        var out = "";
+        for (var i = 0; i < 5; i++) {
+          out += i < n ? "✦" : '<span class="off">✦</span>';
+        }
+        return out;
+      }
+
+      function select(sign, scroll) {
+        Object.keys(buttons).forEach(function (id) {
+          buttons[id].setAttribute("aria-pressed", id === sign.id ? "true" : "false");
+        });
+
+        var rnd = mulberry32(hashSeed(dateKey + ":" + sign.id));
+        function pick(arr) { return arr[Math.floor(rnd() * arr.length)]; }
+        function score() { return 2 + Math.floor(rnd() * 4); } /* 2–5 */
+
+        var message = pick(OPENINGS) + pick(ACTIONS) + pick(CLOSINGS);
+        var scores = [
+          ["総合運", score()], ["恋愛運", score()],
+          ["仕事運", score()], ["金運", score()]
+        ];
+        var color = pick(LUCKY_COLORS);
+        var item = pick(LUCKY_ITEMS);
+        var number = 1 + Math.floor(rnd() * 9);
+
+        result.innerHTML =
+          '<div class="result-head">' +
+            '<div class="result-glyph" aria-hidden="true">' + sign.glyph + "</div>" +
+            "<div>" +
+              '<div class="result-en">' + sign.en + "</div>" +
+              '<div class="result-jp">' + sign.jp + "</div>" +
+              '<div class="result-meta">' + sign.dates +
+                '<span class="sep">✦</span>' + sign.element + "の星座" +
+                '<span class="sep">✦</span>守護星 ' + sign.ruler +
+              "</div>" +
+            "</div>" +
+          "</div>" +
+          '<p class="essence">' + sign.keyword + " ― " + sign.essence + "</p>" +
+          '<div class="fortune-label">今日の運勢</div>' +
+          '<p class="fortune-text">' + message + "</p>" +
+          '<div class="scores">' +
+            scores.map(function (sc) {
+              return '<div class="score"><div class="label">' + sc[0] + '</div>' +
+                '<div class="stars" role="img" aria-label="5段階中' + sc[1] + '">' +
+                starRow(sc[1]) + "</div></div>";
+            }).join("") +
+          "</div>" +
+          '<div class="lucky">' +
+            '<div class="item"><span class="label">ラッキーカラー</span>' +
+              '<span class="swatch" style="background:' + color.hex + '"></span>' +
+              '<span class="value">' + color.name + "</span></div>" +
+            '<div class="item"><span class="label">ラッキーアイテム</span>' +
+              '<span class="value">' + item + "</span></div>" +
+            '<div class="item"><span class="label">ラッキーナンバー</span>' +
+              '<span class="value">' + number + "</span></div>" +
+          "</div>";
+
+        if (scroll) {
+          result.scrollIntoView({
+            behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+            block: "nearest"
+          });
+        }
+      }
+
+      /* ---------- birthdate finder (daily sign) ---------- */
+      var monthSel = document.getElementById("birthMonth");
+      var daySel = document.getElementById("birthDay");
+      monthSel.innerHTML = '<option value="">月</option>' +
+        Array.from({ length: 12 }, function (_, i) {
+          return '<option value="' + (i + 1) + '">' + (i + 1) + "月</option>";
+        }).join("");
+      daySel.innerHTML = '<option value="">日</option>' +
+        Array.from({ length: 31 }, function (_, i) {
+          return '<option value="' + (i + 1) + '">' + (i + 1) + "日</option>";
+        }).join("");
+      function onBirthChange() {
+        var m = parseInt(monthSel.value, 10);
+        var d = parseInt(daySel.value, 10);
+        if (m && d) select(signFor(m, d), true);
+      }
+      monthSel.addEventListener("change", onBirthChange);
+      daySel.addEventListener("change", onBirthChange);
+
+      /* no sign is preselected: wait for the visitor to choose their own */
+      result.innerHTML =
+        '<div class="daily-empty">' +
+          '<span class="mark" aria-hidden="true">✦</span>' +
+          "あなたの星座を選ぶと、<br />今日の運勢がここに開きます。" +
+        "</div>";
+
+      /* ============================================================
+         出生図（ホロスコープ）計算
+         惑星位置: JPL のケプラー軌道要素（1800–2050年で有効な近似式）
+         月: Meeus の低精度式 / ハウス: プラシーダス法
+         ============================================================ */
+      /* ASTRO-CALC-START */
+      var DEG = Math.PI / 180;
+      function norm360(x) { return ((x % 360) + 360) % 360; }
+      function sinD(x) { return Math.sin(x * DEG); }
+      function cosD(x) { return Math.cos(x * DEG); }
+
+      /* [a, ȧ, e, ė, I, İ, L, L̇, ϖ, ϖ̇, Ω, Ω̇]  (au, deg, per Julian century) */
+      var ORBITS = {
+        mercury: [0.38709927, 0.00000037, 0.20563593, 0.00001906, 7.00497902, -0.00594749, 252.25032350, 149472.67411175, 77.45779628, 0.16047689, 48.33076593, -0.12534081],
+        venus:   [0.72333566, 0.00000390, 0.00677672, -0.00004107, 3.39467605, -0.00078890, 181.97909950, 58517.81538729, 131.60246718, 0.00268329, 76.67984255, -0.27769418],
+        earth:   [1.00000261, 0.00000562, 0.01671123, -0.00004392, -0.00001531, -0.01294668, 100.46457166, 35999.37244981, 102.93768193, 0.32327364, 0, 0],
+        mars:    [1.52371034, 0.00001847, 0.09339410, 0.00007882, 1.84969142, -0.00813131, -4.55343205, 19140.30268499, -23.94362959, 0.44441088, 49.55953891, -0.29257343],
+        jupiter: [5.20288700, -0.00011607, 0.04838624, -0.00013253, 1.30439695, -0.00183714, 34.39644051, 3034.74612775, 14.72847983, 0.21252668, 100.47390909, 0.20469106],
+        saturn:  [9.53667594, -0.00125060, 0.05386179, -0.00050991, 2.48599187, 0.00193609, 49.95424423, 1222.49362201, 92.59887831, -0.41897216, 113.66242448, -0.28867794],
+        uranus:  [19.18916464, -0.00196176, 0.04725744, -0.00004397, 0.77263783, -0.00242939, 313.23810451, 428.48202785, 170.95427630, 0.40805281, 74.01692503, 0.04240589],
+        neptune: [30.06992276, 0.00026291, 0.00859048, 0.00005105, 1.77004347, 0.00035372, -55.12002969, 218.45945325, 44.96476227, -0.32241464, 131.78422574, -0.00508664],
+        pluto:   [39.48211675, -0.00031596, 0.24882730, 0.00005170, 17.14001206, 0.00004818, 238.92903833, 145.20780515, 224.06891629, -0.04062942, 110.30393684, -0.01183482]
+      };
+
+      function heliocentric(id, T) {
+        var o = ORBITS[id];
+        var a = o[0] + o[1] * T;
+        var e = o[2] + o[3] * T;
+        var I = o[4] + o[5] * T;
+        var L = o[6] + o[7] * T;
+        var varpi = o[8] + o[9] * T;
+        var Omega = o[10] + o[11] * T;
+        var omega = varpi - Omega;         /* argument of perihelion */
+        var M = norm360(L - varpi);        /* mean anomaly */
+        /* Kepler's equation (degrees) */
+        var E = M + (180 / Math.PI) * e * sinD(M);
+        for (var i = 0; i < 12; i++) {
+          var dE = (M - (E - (180 / Math.PI) * e * sinD(E))) / (1 - e * cosD(E));
+          E += dE;
+          if (Math.abs(dE) < 1e-9) break;
+        }
+        var xp = a * (cosD(E) - e);
+        var yp = a * Math.sqrt(1 - e * e) * sinD(E);
+        var cw = cosD(omega), sw = sinD(omega);
+        var cO = cosD(Omega), sO = sinD(Omega);
+        var cI = cosD(I), sI = sinD(I);
+        return {
+          x: (cw * cO - sw * sO * cI) * xp + (-sw * cO - cw * sO * cI) * yp,
+          y: (cw * sO + sw * cO * cI) * xp + (-sw * sO + cw * cO * cI) * yp,
+          z: (sw * sI) * xp + (cw * sI) * yp
+        };
+      }
+
+      function moonLongitude(T) {
+        var Lp = 218.3164477 + 481267.88123421 * T;
+        var D = 297.8501921 + 445267.1114034 * T;
+        var M = 357.5291092 + 35999.0502909 * T;
+        var Mp = 134.9633964 + 477198.8675055 * T;
+        var F = 93.2720950 + 483202.0175233 * T;
+        var lon = Lp
+          + 6.289 * sinD(Mp)
+          + 1.274 * sinD(2 * D - Mp)
+          + 0.658 * sinD(2 * D)
+          + 0.214 * sinD(2 * Mp)
+          - 0.186 * sinD(M)
+          - 0.114 * sinD(2 * F)
+          + 0.059 * sinD(2 * D - 2 * Mp)
+          + 0.057 * sinD(2 * D - M - Mp)
+          + 0.053 * sinD(2 * D + Mp)
+          + 0.046 * sinD(2 * D - M)
+          + 0.041 * sinD(M - Mp)
+          - 0.035 * sinD(D)
+          - 0.031 * sinD(M + Mp)
+          - 0.015 * sinD(2 * F - 2 * D)
+          + 0.011 * sinD(Mp - 4 * D);
+        return norm360(lon);
+      }
+
+      var PLANETS = [
+        { id: "sun",     glyph: "☉︎", jp: "太陽" },
+        { id: "moon",    glyph: "☽︎", jp: "月" },
+        { id: "mercury", glyph: "☿︎", jp: "水星" },
+        { id: "venus",   glyph: "♀︎", jp: "金星" },
+        { id: "mars",    glyph: "♂︎", jp: "火星" },
+        { id: "jupiter", glyph: "♃︎", jp: "木星" },
+        { id: "saturn",  glyph: "♄︎", jp: "土星" },
+        { id: "uranus",  glyph: "♅︎", jp: "天王星" },
+        { id: "neptune", glyph: "♆︎", jp: "海王星" },
+        { id: "pluto",   glyph: "♇︎", jp: "冥王星" }
+      ];
+
+      /* geocentric ecliptic longitudes (tropical, of date) for a Julian day */
+      function planetLongitudes(jd) {
+        var T = (jd - 2451545.0) / 36525;
+        var precession = 1.396971 * T + 0.0003086 * T * T; /* J2000 -> of date */
+        var earth = heliocentric("earth", T);
+        var out = {};
+        PLANETS.forEach(function (p) {
+          if (p.id === "moon") {
+            out.moon = moonLongitude(T);
+          } else if (p.id === "sun") {
+            out.sun = norm360(Math.atan2(-earth.y, -earth.x) / DEG + precession);
+          } else {
+            var h = heliocentric(p.id, T);
+            out[p.id] = norm360(Math.atan2(h.y - earth.y, h.x - earth.x) / DEG + precession);
+          }
+        });
+        return out;
+      }
+
+      function gmstDegrees(jd) {
+        var T = (jd - 2451545.0) / 36525;
+        return norm360(280.46061837 + 360.98564736629 * (jd - 2451545.0)
+          + 0.000387933 * T * T - T * T * T / 38710000);
+      }
+
+      /* Ascendant, MC and Placidus house cusps.
+         lat: degrees (north +), lonEast: degrees (east +) */
+      function housesPlacidus(jd, lat, lonEast) {
+        var T = (jd - 2451545.0) / 36525;
+        var eps = 23.4392911 - 0.0130042 * T; /* obliquity */
+        var ramc = norm360(gmstDegrees(jd) + lonEast);
+
+        function lonFromRA(ra) {
+          /* ecliptic longitude whose right ascension is ra (same quadrant) */
+          var lon = norm360(Math.atan2(sinD(ra), cosD(ra) * cosD(eps)) / DEG);
+          return lon;
+        }
+
+        var mc = lonFromRA(ramc);
+        var asc = norm360(Math.atan2(cosD(ramc),
+          -(sinD(eps) * Math.tan(lat * DEG) + cosD(eps) * sinD(ramc))) / DEG);
+
+        /* intermediate cusps by the semi-arc iteration */
+        function cusp(offsetFn) {
+          var dsa = 90;
+          var lon = 0;
+          for (var i = 0; i < 40; i++) {
+            var ra = norm360(ramc + offsetFn(dsa));
+            lon = lonFromRA(ra);
+            var decl = Math.asin(sinD(eps) * sinD(lon)) / DEG;
+            var cosDSA = -Math.tan(lat * DEG) * Math.tan(decl * DEG);
+            cosDSA = Math.max(-1, Math.min(1, cosDSA));
+            var next = Math.acos(cosDSA) / DEG;
+            if (Math.abs(next - dsa) < 1e-7) { dsa = next; break; }
+            dsa = next;
+          }
+          return lon;
+        }
+
+        var cusps = new Array(12);
+        cusps[0] = asc;                                            /* 1 */
+        cusps[1] = cusp(function (dsa) { return dsa + (180 - dsa) / 3; });       /* 2 */
+        cusps[2] = cusp(function (dsa) { return dsa + 2 * (180 - dsa) / 3; });   /* 3 */
+        cusps[3] = norm360(mc + 180);                              /* 4 (IC) */
+        cusps[4] = cusp(function (dsa) { return 180 + dsa / 3; });               /* 5 */
+        cusps[5] = cusp(function (dsa) { return 180 + 2 * dsa / 3; });           /* 6 */
+        cusps[6] = norm360(asc + 180);                             /* 7 (Desc) */
+        cusps[7] = norm360(cusps[1] + 180);                        /* 8 */
+        cusps[8] = norm360(cusps[2] + 180);                        /* 9 */
+        cusps[9] = mc;                                             /* 10 (MC) */
+        cusps[10] = cusp(function (dsa) { return dsa / 3; });                    /* 11 */
+        cusps[11] = cusp(function (dsa) { return 2 * dsa / 3; });                /* 12 */
+        return { asc: asc, mc: mc, cusps: cusps, ramc: ramc };
+      }
+
+      function houseOf(lon, cusps) {
+        for (var i = 0; i < 12; i++) {
+          var start = cusps[i];
+          var end = cusps[(i + 1) % 12];
+          var span = norm360(end - start);
+          if (norm360(lon - start) < span) return i + 1;
+        }
+        return 1;
+      }
+      /* ASTRO-CALC-END */
+
+      /* ---------- birth places ---------- */
+      var CITIES = [
+        { group: "日本（47都道府県）", name: "北海道", lat: 43.06, lon: 141.35, utc: 9 },
+        { group: "日本（47都道府県）", name: "青森県", lat: 40.82, lon: 140.74, utc: 9 },
+        { group: "日本（47都道府県）", name: "岩手県", lat: 39.70, lon: 141.15, utc: 9 },
+        { group: "日本（47都道府県）", name: "宮城県", lat: 38.27, lon: 140.87, utc: 9 },
+        { group: "日本（47都道府県）", name: "秋田県", lat: 39.72, lon: 140.10, utc: 9 },
+        { group: "日本（47都道府県）", name: "山形県", lat: 38.24, lon: 140.36, utc: 9 },
+        { group: "日本（47都道府県）", name: "福島県", lat: 37.75, lon: 140.47, utc: 9 },
+        { group: "日本（47都道府県）", name: "茨城県", lat: 36.34, lon: 140.45, utc: 9 },
+        { group: "日本（47都道府県）", name: "栃木県", lat: 36.57, lon: 139.88, utc: 9 },
+        { group: "日本（47都道府県）", name: "群馬県", lat: 36.39, lon: 139.06, utc: 9 },
+        { group: "日本（47都道府県）", name: "埼玉県", lat: 35.86, lon: 139.65, utc: 9 },
+        { group: "日本（47都道府県）", name: "千葉県", lat: 35.61, lon: 140.12, utc: 9 },
+        { group: "日本（47都道府県）", name: "東京都", lat: 35.68, lon: 139.69, utc: 9 },
+        { group: "日本（47都道府県）", name: "神奈川県", lat: 35.44, lon: 139.64, utc: 9 },
+        { group: "日本（47都道府県）", name: "新潟県", lat: 37.90, lon: 139.06, utc: 9 },
+        { group: "日本（47都道府県）", name: "富山県", lat: 36.70, lon: 137.21, utc: 9 },
+        { group: "日本（47都道府県）", name: "石川県", lat: 36.59, lon: 136.63, utc: 9 },
+        { group: "日本（47都道府県）", name: "福井県", lat: 36.07, lon: 136.22, utc: 9 },
+        { group: "日本（47都道府県）", name: "山梨県", lat: 35.66, lon: 138.57, utc: 9 },
+        { group: "日本（47都道府県）", name: "長野県", lat: 36.65, lon: 138.18, utc: 9 },
+        { group: "日本（47都道府県）", name: "岐阜県", lat: 35.39, lon: 136.72, utc: 9 },
+        { group: "日本（47都道府県）", name: "静岡県", lat: 34.98, lon: 138.38, utc: 9 },
+        { group: "日本（47都道府県）", name: "愛知県", lat: 35.18, lon: 136.91, utc: 9 },
+        { group: "日本（47都道府県）", name: "三重県", lat: 34.73, lon: 136.51, utc: 9 },
+        { group: "日本（47都道府県）", name: "滋賀県", lat: 35.00, lon: 135.87, utc: 9 },
+        { group: "日本（47都道府県）", name: "京都府", lat: 35.01, lon: 135.77, utc: 9 },
+        { group: "日本（47都道府県）", name: "大阪府", lat: 34.69, lon: 135.50, utc: 9 },
+        { group: "日本（47都道府県）", name: "兵庫県", lat: 34.69, lon: 135.20, utc: 9 },
+        { group: "日本（47都道府県）", name: "奈良県", lat: 34.69, lon: 135.83, utc: 9 },
+        { group: "日本（47都道府県）", name: "和歌山県", lat: 34.23, lon: 135.17, utc: 9 },
+        { group: "日本（47都道府県）", name: "鳥取県", lat: 35.50, lon: 134.24, utc: 9 },
+        { group: "日本（47都道府県）", name: "島根県", lat: 35.47, lon: 133.05, utc: 9 },
+        { group: "日本（47都道府県）", name: "岡山県", lat: 34.66, lon: 133.92, utc: 9 },
+        { group: "日本（47都道府県）", name: "広島県", lat: 34.39, lon: 132.46, utc: 9 },
+        { group: "日本（47都道府県）", name: "山口県", lat: 34.19, lon: 131.47, utc: 9 },
+        { group: "日本（47都道府県）", name: "徳島県", lat: 34.07, lon: 134.56, utc: 9 },
+        { group: "日本（47都道府県）", name: "香川県", lat: 34.34, lon: 134.04, utc: 9 },
+        { group: "日本（47都道府県）", name: "愛媛県", lat: 33.84, lon: 132.77, utc: 9 },
+        { group: "日本（47都道府県）", name: "高知県", lat: 33.55, lon: 133.57, utc: 9 },
+        { group: "日本（47都道府県）", name: "福岡県", lat: 33.59, lon: 130.40, utc: 9 },
+        { group: "日本（47都道府県）", name: "佐賀県", lat: 33.25, lon: 130.30, utc: 9 },
+        { group: "日本（47都道府県）", name: "長崎県", lat: 32.75, lon: 129.87, utc: 9 },
+        { group: "日本（47都道府県）", name: "熊本県", lat: 32.79, lon: 130.74, utc: 9 },
+        { group: "日本（47都道府県）", name: "大分県", lat: 33.24, lon: 131.61, utc: 9 },
+        { group: "日本（47都道府県）", name: "宮崎県", lat: 31.91, lon: 131.42, utc: 9 },
+        { group: "日本（47都道府県）", name: "鹿児島県", lat: 31.56, lon: 130.56, utc: 9 },
+        { group: "日本（47都道府県）", name: "沖縄県", lat: 26.21, lon: 127.68, utc: 9 },
+        { group: "海外", name: "ソウル", lat: 37.57, lon: 126.98, utc: 9 },
+        { group: "海外", name: "台北", lat: 25.03, lon: 121.57, utc: 8 },
+        { group: "海外", name: "上海", lat: 31.23, lon: 121.47, utc: 8 },
+        { group: "海外", name: "香港", lat: 22.32, lon: 114.17, utc: 8 },
+        { group: "海外", name: "バンコク", lat: 13.76, lon: 100.50, utc: 7 },
+        { group: "海外", name: "シンガポール", lat: 1.35, lon: 103.82, utc: 8 },
+        { group: "海外", name: "シドニー", lat: -33.87, lon: 151.21, utc: 10 },
+        { group: "海外", name: "ロンドン", lat: 51.51, lon: -0.13, utc: 0 },
+        { group: "海外", name: "パリ", lat: 48.86, lon: 2.35, utc: 1 },
+        { group: "海外", name: "ベルリン", lat: 52.52, lon: 13.40, utc: 1 },
+        { group: "海外", name: "ニューヨーク", lat: 40.71, lon: -74.01, utc: -5 },
+        { group: "海外", name: "ロサンゼルス", lat: 34.05, lon: -118.24, utc: -8 },
+        { group: "海外", name: "ホノルル", lat: 21.31, lon: -157.86, utc: -10 }
+      ];
+
+      var placeSel = document.getElementById("birthPlace");
+      var latInput = document.getElementById("birthLat");
+      var lonInput = document.getElementById("birthLon");
+      var utcInput = document.getElementById("birthUtc");
+      (function buildPlaces() {
+        var groups = {};
+        CITIES.forEach(function (c, i) {
+          if (!groups[c.group]) {
+            var og = document.createElement("optgroup");
+            og.label = c.group;
+            placeSel.appendChild(og);
+            groups[c.group] = og;
+          }
+          var opt = document.createElement("option");
+          opt.value = String(i);
+          opt.textContent = c.name;
+          groups[c.group].appendChild(opt);
+        });
+        placeSel.value = "12"; /* 東京都 */
+        applyCity();
+      })();
+      function applyCity() {
+        var c = CITIES[parseInt(placeSel.value, 10)];
+        if (!c) return;
+        latInput.value = c.lat;
+        lonInput.value = c.lon;
+        utcInput.value = c.utc;
+      }
+      placeSel.addEventListener("change", applyCity);
+
+      /* ---------- formatting helpers ---------- */
+      function signIndexOf(lon) { return Math.floor(norm360(lon) / 30) % 12; }
+      function degText(lon) {
+        var within = norm360(lon) % 30;
+        var d = Math.floor(within);
+        var m = Math.floor((within - d) * 60);
+        return d + "°" + (m < 10 ? "0" : "") + m + "′";
+      }
+      function posText(lon) {
+        var s = SIGNS[signIndexOf(lon)];
+        return s.glyph + " " + s.jp + " " + degText(lon);
+      }
+
+      /* ---------- chart wheel (SVG) ---------- */
+      function wheelSvg(planets, houses) {
+        var C = 170, R_OUT = 162, R_SIGN_IN = 130, R_HOUSE_IN = 106, R_PLANET = 88, R_CENTER = 56;
+        var ascLon = houses ? houses.asc : 0;
+        function pt(lon, r) {
+          var a = (180 + (lon - ascLon)) * DEG;
+          return [(C + r * Math.cos(a)).toFixed(1), (C - r * Math.sin(a)).toFixed(1)];
+        }
+        var out = [];
+        out.push('<svg viewBox="0 0 340 340" role="img" aria-label="ホロスコープ円">');
+        /* sign ring */
+        for (var i = 0; i < 12; i++) {
+          var a0 = i * 30, a1 = a0 + 30;
+          var p0 = pt(a0, R_OUT), p1 = pt(a1, R_OUT), p2 = pt(a1, R_SIGN_IN), p3 = pt(a0, R_SIGN_IN);
+          var fill = i % 2 === 0 ? "#f0f8fd" : "#ffffff";
+          out.push('<path d="M ' + p0 + " A " + R_OUT + " " + R_OUT + " 0 0 0 " + p1 +
+            " L " + p2 + " A " + R_SIGN_IN + " " + R_SIGN_IN + " 0 0 1 " + p3 +
+            ' Z" fill="' + fill + '" stroke="rgba(88,158,203,0.45)" stroke-width="1"/>');
+          var gp = pt(a0 + 15, (R_OUT + R_SIGN_IN) / 2);
+          out.push('<text x="' + gp[0] + '" y="' + gp[1] + '" text-anchor="middle" dominant-baseline="central" font-size="17" fill="#b08d3e">' +
+            SIGNS[i].glyph + "</text>");
+        }
+        /* house ring + cusps */
+        out.push('<circle cx="' + C + '" cy="' + C + '" r="' + R_HOUSE_IN + '" fill="none" stroke="rgba(88,158,203,0.45)"/>');
+        out.push('<circle cx="' + C + '" cy="' + C + '" r="' + R_CENTER + '" fill="#f4fafd" stroke="rgba(88,158,203,0.35)"/>');
+        if (houses) {
+          houses.cusps.forEach(function (cuspLon, idx) {
+            var inner = pt(cuspLon, R_CENTER), outer = pt(cuspLon, R_SIGN_IN);
+            var major = idx === 0 || idx === 3 || idx === 6 || idx === 9;
+            out.push('<line x1="' + inner[0] + '" y1="' + inner[1] + '" x2="' + outer[0] + '" y2="' + outer[1] +
+              '" stroke="' + (major ? "#b08d3e" : "rgba(88,158,203,0.55)") +
+              '" stroke-width="' + (major ? 1.6 : 1) + '"/>');
+            var next = houses.cusps[(idx + 1) % 12];
+            var mid = cuspLon + norm360(next - cuspLon) / 2;
+            var np = pt(mid, (R_HOUSE_IN + R_SIGN_IN) / 2);
+            out.push('<text x="' + np[0] + '" y="' + np[1] + '" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#5c5c5c">' +
+              (idx + 1) + "</text>");
+          });
+          var ascP = pt(houses.asc, R_OUT - 2);
+          var mcP = pt(houses.mc, R_OUT - 2);
+          out.push('<text x="14" y="' + (C - 8) + '" font-size="12" fill="#b08d3e" font-family="Cormorant Garamond, serif" letter-spacing="1">ASC</text>');
+          out.push('<text x="' + mcP[0] + '" y="' + Math.max(14, parseFloat(mcP[1]) - 4) + '" text-anchor="middle" font-size="12" fill="#b08d3e" font-family="Cormorant Garamond, serif" letter-spacing="1">MC</text>');
+        }
+        /* planets (nudge apart if crowded) */
+        var placed = planets.map(function (p) { return { glyph: p.glyph, jp: p.jp, lon: p.lon, disp: p.lon }; })
+          .sort(function (a, b) { return a.lon - b.lon; });
+        for (var pass = 0; pass < 3; pass++) {
+          for (var k = 0; k < placed.length; k++) {
+            var cur = placed[k], nxt = placed[(k + 1) % placed.length];
+            var gap = norm360(nxt.disp - cur.disp);
+            if (gap < 9) {
+              var push = (9 - gap) / 2;
+              cur.disp = norm360(cur.disp - push);
+              nxt.disp = norm360(nxt.disp + push);
+            }
+          }
+        }
+        placed.forEach(function (p) {
+          var tick0 = pt(p.lon, R_HOUSE_IN), tick1 = pt(p.lon, R_HOUSE_IN - 7);
+          out.push('<line x1="' + tick0[0] + '" y1="' + tick0[1] + '" x2="' + tick1[0] + '" y2="' + tick1[1] +
+            '" stroke="#4f93c4" stroke-width="1.4"/>');
+          var pp = pt(p.disp, R_PLANET);
+          out.push('<text x="' + pp[0] + '" y="' + pp[1] + '" text-anchor="middle" dominant-baseline="central" font-size="17" fill="#141414">' +
+            "<title>" + p.jp + " " + posText(p.lon) + "</title>" + p.glyph + "</text>");
+        });
+        out.push("</svg>");
+        return out.join("");
+      }
+
+      /* ---------- aspects ---------- */
+      var ASPECTS = [
+        { angle: 0, glyph: "☌︎", jp: "コンジャンクション", orb: 8 },
+        { angle: 60, glyph: "⚹︎", jp: "セクスタイル", orb: 4 },
+        { angle: 90, glyph: "□︎", jp: "スクエア", orb: 6 },
+        { angle: 120, glyph: "△︎", jp: "トライン", orb: 6 },
+        { angle: 180, glyph: "☍︎", jp: "オポジション", orb: 8 }
+      ];
+      function findAspects(planets) {
+        var found = [];
+        for (var i = 0; i < planets.length; i++) {
+          for (var j = i + 1; j < planets.length; j++) {
+            var diff = Math.abs(norm360(planets[i].lon - planets[j].lon + 180) - 180);
+            ASPECTS.forEach(function (asp) {
+              var orb = Math.abs(diff - asp.angle);
+              if (orb <= asp.orb) {
+                found.push({ a: planets[i], b: planets[j], asp: asp, orb: orb });
+              }
+            });
+          }
+        }
+        return found.sort(function (x, y) { return x.orb - y.orb; });
+      }
+
+      /* ---------- natal form submit ---------- */
+      var natalForm = document.getElementById("natalForm");
+      var natalResult = document.getElementById("natalResult");
+      var natalError = document.getElementById("natalError");
+
+      natalForm.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        natalError.hidden = true;
+
+        var dateVal = document.getElementById("birthDate").value;
+        var timeVal = document.getElementById("birthTime").value;
+        if (!dateVal) {
+          natalError.textContent = "生年月日を入れてください。";
+          natalError.hidden = false;
+          document.getElementById("birthDate").focus();
+          return;
+        }
+        var dp = dateVal.split("-").map(Number);
+        var year = dp[0], month = dp[1], day = dp[2];
+        if (year < 1800 || year > 2050) {
+          natalError.textContent = "1800年から2050年までの生年月日に対応しています。";
+          natalError.hidden = false;
+          return;
+        }
+        var timeKnown = !!timeVal;
+        var hour = 12, minute = 0;
+        if (timeKnown) {
+          var tp = timeVal.split(":").map(Number);
+          hour = tp[0]; minute = tp[1] || 0;
+        }
+        var lat = parseFloat(latInput.value);
+        var lon = parseFloat(lonInput.value);
+        var utcOffset = parseFloat(utcInput.value);
+        if (!isFinite(lat) || !isFinite(lon) || !isFinite(utcOffset) ||
+            lat < -66 || lat > 66 || lon < -180 || lon > 180) {
+          natalError.textContent = "緯度・経度・時差の値を確認してください（緯度は−66〜66）。";
+          natalError.hidden = false;
+          return;
+        }
+        var city = CITIES[parseInt(placeSel.value, 10)];
+
+        var utcMs = Date.UTC(year, month - 1, day, hour, minute) - utcOffset * 3600000;
+        var jd = utcMs / 86400000 + 2440587.5;
+
+        var lons = planetLongitudes(jd);
+        var lonsBefore = planetLongitudes(jd - 0.5);
+        var lonsAfter = planetLongitudes(jd + 0.5);
+        var houses = timeKnown ? housesPlacidus(jd, lat, lon) : null;
+
+        var planets = PLANETS.map(function (p) {
+          var motion = norm360(lonsAfter[p.id] - lonsBefore[p.id] + 180) - 180;
+          return {
+            id: p.id, glyph: p.glyph, jp: p.jp, lon: lons[p.id],
+            retro: motion < 0 && p.id !== "sun" && p.id !== "moon",
+            house: houses ? houseOf(lons[p.id], houses.cusps) : null
+          };
+        });
+
+        /* element balance */
+        var elementCount = { "火": 0, "地": 0, "風": 0, "水": 0 };
+        planets.forEach(function (p) {
+          elementCount[SIGNS[signIndexOf(p.lon)].element]++;
+        });
+
+        var summary = year + "年" + month + "月" + day + "日" +
+          (timeKnown ? " " + hour + ":" + (minute < 10 ? "0" : "") + minute : "（時刻不明）") +
+          '<span class="sep">✦</span>' + (city ? city.name : "指定した場所");
+
+        var html = '<div class="natal-card">';
+        html += '<div class="natal-summary">' + summary + "</div>";
+
+        /* まず太陽と月から。ASC / MC はその下に小さく */
+        var sunSign = SIGNS[signIndexOf(lons.sun)];
+        var moonSign = SIGNS[signIndexOf(lons.moon)];
+        var sunPlanet = planets[0], moonPlanet = planets[1];
+        function houseSuffix(p) { return p.house ? " ・ 第" + p.house + "ハウス" : ""; }
+        html += '<div class="start-label">まず、太陽と月から</div>';
+        html += '<div class="big-two">' +
+          '<div class="big-card">' +
+            '<div class="big-glyph" aria-hidden="true">☉︎</div>' +
+            '<div class="big-label">太陽 ― 自分らしさ・人生の軸</div>' +
+            '<div class="big-sign">' + sunSign.glyph + " " + sunSign.jp + "</div>" +
+            '<div class="big-pos">' + degText(lons.sun) + houseSuffix(sunPlanet) + "</div>" +
+            '<p class="big-text">' + SUN_TEXT[sunSign.id] + "</p>" +
+          "</div>" +
+          '<div class="big-card moon-card">' +
+            '<div class="big-glyph" aria-hidden="true">☽︎</div>' +
+            '<div class="big-label">月 ― 心・安心する過ごし方</div>' +
+            '<div class="big-sign">' + moonSign.glyph + " " + moonSign.jp + "</div>" +
+            '<div class="big-pos">' + degText(lons.moon) + houseSuffix(moonPlanet) + "</div>" +
+            '<p class="big-text">' + MOON_TEXT[moonSign.id] + "</p>" +
+          "</div>" +
+        "</div>";
+
+        if (houses) {
+          html += '<div class="angle-row">' +
+            '<div class="angle-card">' +
+              '<div class="a-label">ASC</div>' +
+              '<div class="a-sign">' + posText(houses.asc) + "</div>" +
+              '<div class="a-text">アセンダント<br />第一印象・外から見える雰囲気</div>' +
+            "</div>" +
+            '<div class="angle-card">' +
+              '<div class="a-label">MC</div>' +
+              '<div class="a-sign">' + posText(houses.mc) + "</div>" +
+              '<div class="a-text">社会での顔<br />仕事や目標の方向性</div>' +
+            "</div>" +
+          "</div>";
+        }
+
+        html += '<div class="chart-flex">';
+        html += '<div class="wheel-wrap">' + wheelSvg(planets, houses) + "</div>";
+
+        html += '<div class="table-wrap"><table class="planet-table">' +
+          "<caption>天体の配置</caption>" +
+          "<thead><tr><th>天体</th><th>星座</th><th>度数</th><th style=\"text-align:center\">ハウス</th></tr></thead><tbody>";
+        planets.forEach(function (p) {
+          var s = SIGNS[signIndexOf(p.lon)];
+          html += "<tr>" +
+            '<td><span class="glyph" aria-hidden="true">' + p.glyph + '</span><span class="pname">' + p.jp + "</span>" +
+              (p.retro ? '<span class="retro">逆行</span>' : "") + "</td>" +
+            '<td class="sign-name">' + s.glyph + " " + s.jp + "</td>" +
+            '<td class="deg">' + degText(p.lon) + "</td>" +
+            '<td class="house">' + (p.house ? p.house : "—") + "</td>" +
+            "</tr>";
+        });
+        html += "</tbody></table></div></div>";
+
+        /* element balance */
+        html += '<div class="sub-title">エレメントのバランス</div><div class="element-bars">';
+        ["火", "地", "風", "水"].forEach(function (el) {
+          var n = elementCount[el];
+          html += '<div class="element-row"><span class="el-name">' + el + "の星座</span>" +
+            '<span class="element-track"><span class="element-fill' + (el === "火" ? " gold" : "") +
+            '" style="display:block;width:' + (n * 10) + '%"></span></span>' +
+            '<span class="el-count">' + n + " / 10</span></div>";
+        });
+        html += "</div>";
+
+        /* house cusps */
+        if (houses) {
+          html += '<div class="sub-title">ハウスカスプ（プラシーダス）</div><div class="cusp-grid">';
+          houses.cusps.forEach(function (cuspLon, idx) {
+            html += '<div class="cusp-item"><span class="c-house">第' + (idx + 1) + 'ハウス</span>' +
+              '<span class="c-pos">' + posText(cuspLon) + "</span></div>";
+          });
+          html += "</div>";
+        }
+
+        /* aspects */
+        var aspects = findAspects(planets);
+        html += '<div class="sub-title">主なアスペクト</div>';
+        if (aspects.length) {
+          html += '<ul class="aspect-list">';
+          aspects.forEach(function (f) {
+            html += "<li><span>" + f.a.glyph + " " + f.a.jp + "</span>" +
+              '<span class="a-glyph" aria-hidden="true">' + f.asp.glyph + "</span>" +
+              "<span>" + f.b.glyph + " " + f.b.jp + "</span>" +
+              '<span class="a-name">' + f.asp.jp + "</span>" +
+              '<span class="a-orb">オーブ ' + f.orb.toFixed(1) + "°</span></li>";
+          });
+          html += "</ul>";
+        } else {
+          html += '<p class="natal-note">主なアスペクトは見つかりませんでした。</p>';
+        }
+
+        html += '<p class="natal-note">' +
+          (timeKnown
+            ? "ハウスはプラシーダス法で計算しています。"
+            : "出生時刻が空欄のため、正午の位置で計算しています。アセンダントとハウスは表示していません。月は1日で約13°動くので、時刻によって星座が変わる場合があります。") +
+          " 天体の位置は近似計算のため、専門の占星術ソフトと数分（角度）ほどずれることがあります。" +
+          "</p>";
+
+        html += "</div>";
+        natalResult.innerHTML = html;
+        natalResult.scrollIntoView({
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+          block: "start"
+        });
+      });
+
+      /* ============================================================
+         相性診断（シナストリー）
+         ふたりの天体同士のアスペクトと、太陽・月のエレメントから採点
+         ============================================================ */
+      function escapeHtml(s) {
+        return s.replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+      var COMPAT_PLANETS = ["sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn"];
+      function planetById(id) {
+        for (var i = 0; i < PLANETS.length; i++) if (PLANETS[i].id === id) return PLANETS[i];
+        return PLANETS[0];
+      }
+      function chartForCompat(dateVal, timeVal) {
+        var dp = dateVal.split("-").map(Number);
+        var hour = 12, minute = 0;
+        if (timeVal) {
+          var tp = timeVal.split(":").map(Number);
+          hour = tp[0]; minute = tp[1] || 0;
+        }
+        /* 日本時間（UTC+9）として計算 */
+        var utcMs = Date.UTC(dp[0], dp[1] - 1, dp[2], hour, minute) - 9 * 3600000;
+        var jd = utcMs / 86400000 + 2440587.5;
+        return { year: dp[0], lons: planetLongitudes(jd), timeKnown: !!timeVal };
+      }
+      function elementHarmony(elA, elB) {
+        if (elA === elB) return 1;
+        var pair = [elA, elB].sort().join("");
+        if (pair === "火風" || pair === "地水") return 0.7;
+        if (pair === "火水") return -0.6;
+        if (pair === "地風") return -0.4;
+        return 0;
+      }
+      function pairWeight(a, b) {
+        var key = [a, b].sort().join("-");
+        var table = {
+          "moon-sun": 3, "moon-moon": 3, "mars-venus": 3,
+          "moon-venus": 2.5, "sun-sun": 2, "sun-venus": 2,
+          "venus-venus": 2, "mercury-mercury": 2, "mars-moon": 2,
+          "mars-mars": 1.5, "mercury-moon": 1.5, "mercury-sun": 1.5,
+          "mars-sun": 1.5
+        };
+        if (table[key]) return table[key];
+        if (a === "saturn" || b === "saturn") return 1.5;
+        if (a === "jupiter" || b === "jupiter") return 1.2;
+        return 1;
+      }
+      function aspectQuality(a, b, angle) {
+        var key = [a, b].sort().join("-");
+        if (angle === 0) return (a === "mars" || b === "mars" || a === "saturn" || b === "saturn") ? 0.25 : 1;
+        if (angle === 60) return 0.7;
+        if (angle === 120) return 1;
+        if (angle === 90) return -0.7;
+        if (angle === 180) return key === "mars-venus" ? 0.3 : -0.4;
+        return 0;
+      }
+      function pairTheme(a, b) {
+        var key = [a, b].sort().join("-");
+        if (key === "mars-venus") return "惹かれ合い";
+        if (key === "moon-sun") return "安心感と基本の相性";
+        if (key === "moon-moon") return "気持ちのペース";
+        if (key === "moon-venus") return "愛情の伝わり方";
+        if (a === "mercury" || b === "mercury") return "言葉の通じ合い";
+        if (a === "saturn" || b === "saturn") return "長く続くための責任感";
+        if (a === "jupiter" || b === "jupiter") return "一緒に広がる楽しさ";
+        if (a === "mars" || b === "mars") return "エネルギーのぶつかり方";
+        if (a === "venus" || b === "venus") return "「好き」の感覚";
+        if (a === "sun" || b === "sun") return "自分らしさの重なり";
+        return "ふたりの関係";
+      }
+
+      var compatForm = document.getElementById("compatForm");
+      var compatResult = document.getElementById("compatResult");
+      var compatError = document.getElementById("compatError");
+
+      compatForm.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        compatError.hidden = true;
+        var nameA = document.getElementById("compatNameA").value.trim() || "あなた";
+        var nameB = document.getElementById("compatNameB").value.trim() || "相手";
+        var dateA = document.getElementById("compatDateA").value;
+        var dateB = document.getElementById("compatDateB").value;
+        if (!dateA || !dateB) {
+          compatError.textContent = "ふたりの生年月日を入れてください。";
+          compatError.hidden = false;
+          document.getElementById(!dateA ? "compatDateA" : "compatDateB").focus();
+          return;
+        }
+        var chartA = chartForCompat(dateA, document.getElementById("compatTimeA").value);
+        var chartB = chartForCompat(dateB, document.getElementById("compatTimeB").value);
+        if (chartA.year < 1800 || chartA.year > 2050 || chartB.year < 1800 || chartB.year > 2050) {
+          compatError.textContent = "1800年から2050年までの生年月日に対応しています。";
+          compatError.hidden = false;
+          return;
+        }
+
+        /* cross aspects between the two charts */
+        var cross = [];
+        COMPAT_PLANETS.forEach(function (idA) {
+          COMPAT_PLANETS.forEach(function (idB) {
+            var diff = Math.abs(norm360(chartA.lons[idA] - chartB.lons[idB] + 180) - 180);
+            ASPECTS.forEach(function (asp) {
+              var orb = Math.abs(diff - asp.angle);
+              if (orb <= asp.orb) {
+                var closeness = 1 - orb / (asp.orb + 2);
+                cross.push({
+                  a: idA, b: idB, asp: asp, orb: orb,
+                  weight: pairWeight(idA, idB) * closeness,
+                  quality: aspectQuality(idA, idB, asp.angle)
+                });
+              }
+            });
+          });
+        });
+        cross.sort(function (x, y) { return y.weight - x.weight; });
+
+        var sunSignA = SIGNS[signIndexOf(chartA.lons.sun)];
+        var sunSignB = SIGNS[signIndexOf(chartB.lons.sun)];
+        var moonSignA = SIGNS[signIndexOf(chartA.lons.moon)];
+        var moonSignB = SIGNS[signIndexOf(chartB.lons.moon)];
+        var sunHarmony = elementHarmony(sunSignA.element, sunSignB.element);
+        var moonHarmony = elementHarmony(moonSignA.element, moonSignB.element);
+
+        function categoryScore(filter, base, elementBonus) {
+          var sum = 0, wsum = 0;
+          cross.forEach(function (c) {
+            if (!filter(c)) return;
+            sum += c.quality * c.weight;
+            wsum += c.weight;
+          });
+          var avg = wsum ? sum / wsum : 0;
+          var score = Math.round(base + avg * 24 + elementBonus);
+          return Math.max(42, Math.min(97, score));
+        }
+        var overall = categoryScore(function () { return true; }, 66, sunHarmony * 4 + moonHarmony * 4);
+        var categories = [
+          ["気持ちの通い合い", categoryScore(function (c) {
+            return c.a === "moon" || c.b === "moon" || c.a === "venus" || c.b === "venus";
+          }, 66, moonHarmony * 5)],
+          ["惹かれ合い", categoryScore(function (c) {
+            return c.a === "venus" || c.b === "venus" || c.a === "mars" || c.b === "mars";
+          }, 66, 0)],
+          ["会話の相性", categoryScore(function (c) {
+            return c.a === "mercury" || c.b === "mercury";
+          }, 66, 0)],
+          ["長続き・安定感", categoryScore(function (c) {
+            return c.a === "saturn" || c.b === "saturn" || c.a === "jupiter" || c.b === "jupiter" ||
+              (c.a === "sun" && c.b === "sun") || (c.a === "moon" && c.b === "moon");
+          }, 66, sunHarmony * 3)]
+        ];
+
+        var headline =
+          overall >= 85 ? "自然に呼吸が合う、深くつながれる相性です" :
+          overall >= 75 ? "一緒にいて心地よく、支え合える相性です" :
+          overall >= 65 ? "違いも楽しみながら、育てていける相性です" :
+                          "違いが刺激になる、学びの多い相性です";
+
+        /* reading points: sun, moon, then strongest aspects */
+        function elementSentence(label, signA, signB, harmony, sameText, goodText, hardText) {
+          if (signA.element === signB.element) return label + "はどちらも" + signA.element + "の星座（" + signA.jp + "と" + signB.jp + "）。" + sameText;
+          if (harmony > 0) return label + "は" + signA.jp + "（" + signA.element + "）と" + signB.jp + "（" + signB.element + "）。" + goodText;
+          if (harmony < 0) return label + "は" + signA.jp + "（" + signA.element + "）と" + signB.jp + "（" + signB.element + "）。" + hardText;
+          return label + "は" + signA.jp + "（" + signA.element + "）と" + signB.jp + "（" + signB.element + "）。ペースの違いを認め合うほど、補い合える組み合わせです。";
+        }
+        var points = [];
+        points.push(elementSentence("太陽同士", sunSignA, sunSignB, sunHarmony,
+          "基本のペースや価値観が似ていて、一緒にいて無理がありません。",
+          "火と風、地と水のように、お互いを自然に後押しし合える組み合わせです。",
+          "進み方の違いが刺激にもなります。相手のペースを急かさないことが鍵です。"));
+        points.push(elementSentence("月同士", moonSignA, moonSignB, moonHarmony,
+          "安心する過ごし方が似ていて、気持ちが伝わりやすい組み合わせです。",
+          "心の休まる場所が自然に重なり、寄り添いやすい組み合わせです。",
+          "安心の感じ方が少し違います。相手がほっとする時間を尊重すると、ぐっと近づけます。"));
+
+        var escA = escapeHtml(nameA), escB = escapeHtml(nameB);
+        function aspectSentence(c) {
+          var theme = pairTheme(c.a, c.b);
+          var who = escA + "の" + planetById(c.a).jp + "と" + escB + "の" + planetById(c.b).jp;
+          if (c.quality >= 0.5) {
+            return who + "が" + c.asp.jp + "で結ばれ、" + theme + "が自然に流れやすい組み合わせです。";
+          }
+          if (c.quality < 0) {
+            return who + "は" + c.asp.jp + "。" + theme + "で違いが出やすい分、歩み寄れたときに絆が深まります。";
+          }
+          return who + "は" + c.asp.jp + "で強く重なり、" + theme + "に熱が生まれやすい組み合わせです。";
+        }
+        var best = null, hardest = null;
+        cross.forEach(function (c) {
+          if (c.quality >= 0.5 && !best) best = c;
+          if (c.quality < 0 && !hardest) hardest = c;
+        });
+        if (best) points.push(aspectSentence(best));
+        if (hardest && hardest !== best) points.push(aspectSentence(hardest));
+
+        function whoHtml(name, sunSign, moonSign) {
+          return '<div class="compat-who">' +
+            '<div class="who-name">' + escapeHtml(name) + "</div>" +
+            '<div class="who-signs">' +
+              "<div><b>太陽</b>" + sunSign.glyph + " " + sunSign.jp + "</div>" +
+              "<div><b>月</b>" + moonSign.glyph + " " + moonSign.jp + "</div>" +
+            "</div></div>";
+        }
+
+        var html = '<div class="natal-card">';
+        html += '<div class="compat-vs">' +
+          whoHtml(nameA, sunSignA, moonSignA) +
+          '<div class="compat-heart" role="img" aria-label="総合相性 ' + overall + '点">' +
+            "<div><div class=\"score-num\">" + overall + '</div><div class="score-unit">点</div></div>' +
+          "</div>" +
+          whoHtml(nameB, sunSignB, moonSignB) +
+        "</div>";
+        html += '<p class="compat-headline">' + headline + "</p>";
+
+        html += '<div class="compat-bars">';
+        categories.forEach(function (cat) {
+          html += '<div class="compat-row"><span class="c-label">' + cat[0] + "</span>" +
+            '<span class="element-track"><span class="element-fill" style="display:block;width:' + cat[1] + '%"></span></span>' +
+            '<span class="c-num">' + cat[1] + "</span></div>";
+        });
+        html += "</div>";
+
+        html += '<div class="sub-title">ふたりのポイント</div><ul class="compat-points">';
+        points.forEach(function (p) { html += "<li>" + p + "</li>"; });
+        html += "</ul>";
+
+        if (cross.length) {
+          html += '<div class="sub-title">ふたりの主なアスペクト</div><ul class="aspect-list">';
+          cross.slice(0, 8).forEach(function (c) {
+            html += "<li><span>" + escA + "の" + planetById(c.a).glyph + " " + planetById(c.a).jp + "</span>" +
+              '<span class="a-glyph" aria-hidden="true">' + c.asp.glyph + "</span>" +
+              "<span>" + escB + "の" + planetById(c.b).glyph + " " + planetById(c.b).jp + "</span>" +
+              '<span class="a-name">' + c.asp.jp + "</span>" +
+              '<span class="a-orb">オーブ ' + c.orb.toFixed(1) + "°</span></li>";
+          });
+          html += "</ul>";
+        }
+
+        html += '<p class="natal-note">日本時間で計算しています。' +
+          ((!chartA.timeKnown || !chartB.timeKnown)
+            ? "出生時刻が空欄の方は正午の位置で見ているため、月の星座が前後する場合があります。"
+            : "") +
+          " 相性は星の配置から見た傾向です。実際の関係は、ふたりの歩み寄りでいくらでも育っていきます。</p>";
+        html += "</div>";
+
+        compatResult.innerHTML = html;
+        compatResult.scrollIntoView({
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+          block: "start"
+        });
+      });
+
+      /* ---------- starfield ---------- */
+      (function stars() {
+        var canvas = document.getElementById("stars");
+        var ctx = canvas.getContext("2d");
+        var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var pts = [];
+        function resize() {
+          var dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = window.innerWidth * dpr;
+          canvas.height = window.innerHeight * dpr;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          var count = Math.round(window.innerWidth * window.innerHeight / 14000);
+          pts = [];
+          for (var i = 0; i < count; i++) {
+            pts.push({
+              x: Math.random() * window.innerWidth,
+              y: Math.random() * window.innerHeight,
+              r: Math.random() * 1.3 + 0.3,
+              phase: Math.random() * Math.PI * 2,
+              speed: 0.4 + Math.random() * 0.8
+            });
+          }
+          if (reduced) draw(0);
+        }
+        function draw(t) {
+          ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+          var color = getComputedStyle(document.documentElement).getPropertyValue("--star").trim();
+          ctx.fillStyle = color;
+          pts.forEach(function (p) {
+            var a = reduced ? 0.7 : 0.45 + 0.4 * Math.sin(t / 1000 * p.speed + p.phase);
+            ctx.globalAlpha = Math.max(0.08, a);
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+          });
+          ctx.globalAlpha = 1;
+          if (!reduced) requestAnimationFrame(draw);
+        }
+        resize();
+        window.addEventListener("resize", resize);
+        if (!reduced) requestAnimationFrame(draw);
+      })();
+    </script>
+  </body>
+</html>
